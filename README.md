@@ -28,7 +28,7 @@ Configuration
 Create a `.env` or use environment variables:
 
 - `SECURE_MCP_API_KEY`: API key for your LLM provider
-- `SECURE_MCP_LLM_MODEL`: Model name (e.g., `gpt-4o-mini`)
+- `SECURE_MCP_LLM_MODEL`: Model name (e.g., `gpt-4.1`)
 - `SECURE_MCP_SYSTEM_PROMPT`: System policy prompt for filtering and risk assessment
 - `SECURE_MCP_UPSTREAM_CMD`: Command to launch upstream MCP server (stdio)
 - `SECURE_MCP_UPSTREAM_ARGS`: Optional JSON array of args for the upstream command
@@ -41,10 +41,54 @@ Usage
 ```bash
 secure-mcp --upstream-cmd "uvx" --upstream-args '["mcp-server-fetch"]' \
   --system-prompt "Only allow read-only tools; block writes unless confirmed." \
-  --model gpt-4o-mini
+  --model gpt-4.1
 ```
 
 This runs a wrapper server that connects to the target server, filters listed tools per the system prompt, and intercepts tool calls with LLM-based checks. If a call is suspicious, it asks you: "Proceed? (y/N)".
+
+Run via uvx (no local install)
+------------------------------
+
+- From GitHub .zip archive (no Git required):
+
+```bash
+uvx --from "https://github.com/calumjs/Secure.MCP/archive/refs/heads/main.zip" secure-mcp \
+  --upstream-cmd "uvx" --upstream-args '["mcp-server-fetch"]'
+```
+
+- From git+ URL (requires Git installed on PATH):
+
+```bash
+uvx --from "git+https://github.com/calumjs/Secure.MCP@main" secure-mcp \
+  --upstream-cmd "uvx" --upstream-args '["mcp-server-fetch"]'
+```
+
+Claude Desktop config example
+-----------------------------
+
+Put into your claude_desktop_config.json:
+
+```json
+{
+  "mcpServers": {
+    "secure-mcp": {
+      "command": "uvx",
+      "args": [
+        "--from",
+        "https://github.com/calumjs/Secure.MCP/archive/refs/heads/main.zip",
+        "secure-mcp"
+      ],
+      "env": {
+        "SECURE_MCP_API_KEY": "YOUR_API_KEY",
+        "SECURE_MCP_LLM_MODEL": "gpt-4.1",
+        "SECURE_MCP_SYSTEM_PROMPT": "Only allow read-only tools; block writes unless confirmed.",
+        "SECURE_MCP_UPSTREAM_CMD": "uvx",
+        "SECURE_MCP_UPSTREAM_ARGS": "[\"mcp-server-fetch\"]"
+      }
+    }
+  }
+}
+```
 
 Notes
 -----
